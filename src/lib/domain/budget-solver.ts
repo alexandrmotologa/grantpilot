@@ -44,11 +44,18 @@ function applyCategoryCap(params: {
     }
     const allowed = Math.max(0, remainingCapCents);
     const excess = line.eligibleAmountCents - allowed;
+    const otherPreCapCents = Math.max(0, params.referenceBaseCents - line.amountCents);
+    const convergedMaxCents =
+      params.maxPct < 100
+        ? Math.floor((otherPreCapCents * Math.max(0, params.maxPct)) / (100 - Math.max(0, params.maxPct)))
+        : line.amountCents;
     line.eligibleAmountCents = allowed;
     line.quarantinedAmountCents += excess;
     line.quarantineReason = params.reason;
     line.quarantineLabel = QUARANTINE_LABELS[params.reason];
     line.capDetail = `Max ${params.maxPct}% of ${formatEurFromCents(params.referenceBaseCents)} = ${formatEurFromCents(maxAllowedCents)}`;
+    line.trimTargetCents =
+      Math.floor(Math.max(0, Math.min(allowed, convergedMaxCents)) / 100) * 100;
     remainingCapCents = 0;
   }
 }

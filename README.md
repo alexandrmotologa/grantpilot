@@ -1,39 +1,75 @@
-# grantpilot
+<p align="center">
+  <img src="docs/images/logo.png?raw=true" alt="grantpilot Royal Stag Logo" width="130" style="border-radius: 24px;" />
+</p>
 
-EU, regional, and ODA startup grant eligibility pre-screener, 3-year De Minimis rolling cap auditor, and budget co-financing planner.
+<h1 align="center">grantpilot</h1>
 
-`grantpilot` ingests grant call guidelines (`PDF`, `DOCX`, or `TXT`), verifies extracted rules against verbatim clauses in the source document, evaluates SME status under EU Recommendation 2003/361/EC with linked and partner enterprise ownership aggregation, audits cumulative aid against the EUR 300,000 rolling 3-year De Minimis ceiling under EU Regulation 2023/2831, quarantines recoverable VAT and capped overhead or payroll lines, and computes required private co-financing and total cash outlay for CFO sign-off.
+<p align="center">
+  EU, regional, and ODA startup grant eligibility pre-screener, 3-year De Minimis rolling cap auditor, and budget co-financing planner.
+</p>
 
-## Ecosystem positioning (0% overlap)
+<p align="center">
+  <a href="https://grantpilot-beige.vercel.app">Live Demo</a> &bull;
+  <a href="docs/ARCHITECTURE.md">Architecture</a> &bull;
+  <a href="docs/ELIGIBILITY_MATH.md">Eligibility Math</a> &bull;
+  <a href="docs/supabase_schema.sql">Supabase Schema</a> &bull;
+  <a href="LICENSE">MIT License</a>
+</p>
 
-An audit of existing tools in `B:\workgit` confirms zero functional overlap:
+---
+
+## Live Workflow Preview
+
+<p align="center">
+  <img src="docs/images/grantpilot_demo.gif?raw=true" alt="grantpilot end-to-end live workflow demo" width="900" />
+</p>
+
+## Why grantpilot
+
+SMEs, startups, and advisory teams across the EU, Romania, and Moldova spend weeks preparing grant applications only to be disqualified on hard administrative and financial thresholds: cumulative aid exceeding the EUR 300,000 three-year rolling De Minimis cap, recoverable VAT included in eligible CapEx, or linked-enterprise ownership pushing headcount above SME limits.
+
+`grantpilot` automates quantitative grant pre-screening and compliant budget engineering in integer euro cents:
+
+1. **Grant Eligibility Command Center (`/`)**: Pairs the 3-Year Rolling De Minimis Headroom Gauge (EUR 300,000 ceiling under EU Regulation 2023/2831) with the Eligible Budget vs. Quarantined VAT Waterfall Diagram, separating recoverable VAT, capped overhead/payroll lines, eligible baseline, covered grant, and required private cash outlay.
+2. **Call Guidelines Parser & SME Gate (`/screener`)**: Ingests `.pdf` (`unpdf`), `.docx` (`mammoth`), or `.txt`/`.md` guidelines up to 4 MB and 25,000 characters, verifies extracted clauses verbatim against the source text, checks primary and secondary NACE/CAEM exclusions, and aggregates linked (`>50%`, 100% weight) and partner (`25% to 50%`, proportionate weight) enterprises under EU Recommendation 2003/361/EC.
+3. **Budget Quarantine & Co-Financing Rebalancer (`/budget`)**: Evaluates line items (`equipment`, `cloud_rnd`, `payroll`, `consultancy`, `overhead`, `vat`, `second_hand`), quarantines recoverable VAT and over-cap categories with one-click `Trim to Cap` / `Auto-Trim Excess` convergence, records CFO sign-off with a SHA-256 snapshot hash, and exports an A4 printable Grant Readiness Dossier (`.md` / print) and RFC-4180 `.csv` schedule.
+4. **Programs & Aid Ledger (`/programs`)**: Tracks multi-year single-undertaking De Minimis awards across `trailing_3x365` and `three_fiscal_years` windows, exposes full rule editing for grant calls, and exports compliance ledgers to CSV.
+
+## Screenshots
+
+| Command Center (`/`): De Minimis Gauge & Budget Waterfall | Call Screener (`/screener`): Verbatim Clauses & SME Pool |
+| :---: | :---: |
+| <img src="docs/images/command_center.png?raw=true" alt="grantpilot Command Center" width="460" /> | <img src="docs/images/call_screener.png?raw=true" alt="grantpilot Call Screener" width="460" /> |
+
+| Budget Solver (`/budget`): VAT Quarantine & CFO Sign-Off | Programs & Aid (`/programs`): 3-Year De Minimis Ledger | Mobile Responsive (`375px`) |
+| :---: | :---: | :---: |
+| <img src="docs/images/budget_rebalancer.png?raw=true" alt="grantpilot Budget Rebalancer" width="320" /> | <img src="docs/images/programs_ledger.png?raw=true" alt="grantpilot Programs and Aid Ledger" width="320" /> | <img src="docs/images/mobile_responsive.png?raw=true" alt="grantpilot Mobile Responsive View" width="180" /> |
+
+## Ecosystem Positioning (`0%` Overlap)
+
+Audited across `B:\workgit` to keep clear functional boundaries with existing tools:
 
 | Project | Domain Focus | Overlap with `grantpilot` |
 |---|---|---|
-| `brief2scope` | Commercial agency brief to WBS hours, 35% margin guard, and studio SOWs | 0% |
-| `contracthub` / `redlinepilot` | Commercial contract lifecycle and clause-level contract diffing | 0% |
+| `brief2scope` | Commercial agency brief to role WBS hours, 35% margin guard, and studio SOWs | 0% |
+| `contracthub` / `redlinepilot` | Commercial contract lifecycle and OpenXML tracked-change diffing | 0% |
 | `payrollguard` | Monthly payroll pre-close variance auditing and IBAN collision checks | 0% |
 | `expensepilot` | Employee travel, per-diem allowance, and corporate receipt reconciliation | 0% |
 | `reconcileai` | Three-way accounts payable document matching (PO, receipt, invoice) | 0% |
 | `offerbench` | Compensation band governance and gross-to-net salary offer simulation | 0% |
-| `auditforge` | Append-only cryptographic audit log engine with Merkle DAG sealing | 0% |
-| `grantpilot` | Public grant call eligibility screening, 3-year De Minimis auditing, and co-financing budget engineering | Target domain |
+| `auditforge` | Append-only cryptographic audit log engine with Blake3 Merkle DAG sealing | 0% |
+| **`grantpilot`** | **Public grant call screening, 3-year De Minimis auditing, VAT quarantine, and co-financing planning** | **Target domain** |
 
-## Core capabilities
+## Stack and Security
 
-1. **Grant Eligibility Command Center (`/`)**: Displays the 3-Year Rolling De Minimis Headroom Gauge (EUR 300,000 ceiling) alongside the Budget Co-Financing Waterfall Diagram separating proposed spend, quarantined VAT, capped overhead/payroll, eligible base, public grant coverage, and required private cash outlay.
-2. **Call Guidelines Screener (`/screener`)**: Parses uploaded `PDF` (`unpdf`), `DOCX` (`mammoth`), or `TXT` call guidelines (capped at 4 MB and 25,000 extracted characters), checks verbatim clause citations against the source text, evaluates NACE/CAEM primary and secondary exclusions, and aggregates linked (`>50%`) and partner (`25% to 50%`) enterprise metrics.
-3. **Budget Quarantine & Co-Financing Rebalancer (`/budget`)**: Edits line items (`equipment`, `cloud_rnd`, `payroll`, `consultancy`, `overhead`, `vat`, `second_hand`), quarantines recoverable VAT and over-cap cost categories using integer-cent arithmetic, enforces program min/max grant bounds and De Minimis headroom, records CFO budget sign-off, and exports an A4 printable Grant Readiness Dossier (`.txt`, `.md`, print) and RFC-4180 `.csv` schedule.
-4. **Program Catalog & De Minimis Ledger (`/programs`)**: Tracks multi-year subsidies across the applicant and linked single-undertaking entities, switches rolling window modes (`trailing_3x365` vs. `three_fiscal_years`), and exports compliance ledgers.
+- **Framework**: Next.js 16 (App Router), React 19, TypeScript 5.8
+- **Styling & Icons**: Tailwind CSS v4, Phosphor Icons, Plus Jakarta Sans, Inter, and IBM Plex Mono (`tabular-nums`) via `next/font`
+- **Parsing & Validation**: `unpdf` (PDF), `mammoth` (DOCX), `zod` runtime schemas across AI payloads and `/api/workspace`, plus deterministic parser fallback
+- **Security**: Magic-byte file validation (4 MB / 25,000 char caps), sliding-window and daily IP rate limiting, spreadsheet CSV formula neutralization, and DNS-verified HTTPS anti-SSRF protection on `/api/webhooks/dispatch`
+- **Persistence**: Isolated Supabase Postgres (`grantpilot_*` tables with composite `(workspace_id, id)` primary keys and header-verified RLS) with automatic `localStorage` fallback
+- **Testing**: Vitest unit suite (`tests/domain.test.ts`, `tests/security-and-parser.test.ts`)
 
-## Architecture and documentation
-
-- [Architecture overview](docs/ARCHITECTURE.md)
-- [Eligibility and co-financing math specification](docs/ELIGIBILITY_MATH.md)
-- [Isolated Supabase schema and RLS policy](docs/supabase_schema.sql)
-- [Master plan](MASTER_PLAN.md)
-
-## Quick start
+## Quick Start
 
 1. Install dependencies:
    ```bash
@@ -44,7 +80,7 @@ An audit of existing tools in `B:\workgit` confirms zero functional overlap:
    ```bash
    npm run dev
    ```
-4. Verify tests, types, lint, and production build:
+4. Run tests, typecheck, lint, and production build:
    ```bash
    npm test
    npm run typecheck

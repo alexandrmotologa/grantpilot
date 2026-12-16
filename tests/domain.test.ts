@@ -148,6 +148,22 @@ describe("Budget Eligibility Quarantine & Co-Financing Solver", () => {
     expect(solution.totalPrivateCashOutlayCents).toBe(10_860_000);
     const overheadLine = solution.lines.find((l) => l.category === "overhead");
     expect(overheadLine?.capDetail).toContain("Max 15%");
+    expect(overheadLine?.trimTargetCents).toBeDefined();
+
+    // Trimming to trimTargetCents eliminates overhead excess in one step
+    const trimmedLines = lines.map((l) =>
+      l.category === "overhead"
+        ? { ...l, amountCents: overheadLine!.trimTargetCents! }
+        : l
+    );
+    const afterTrim = solveBudgetCoFinancing({
+      lines: trimmedLines,
+      callRules: edisv.rules,
+      vatRecoverable: true,
+      remainingDeMinimisHeadroomCents: 6_200_000,
+    });
+    const trimmedOverhead = afterTrim.lines.find((l) => l.category === "overhead");
+    expect(trimmedOverhead?.quarantinedAmountCents).toBe(0);
   });
 
   it("handles zero eligible costs without division by zero", () => {

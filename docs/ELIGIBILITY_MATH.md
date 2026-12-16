@@ -43,6 +43,7 @@ For each proposed line item `l` with `amountCents >= 0` and category `c`:
 4. For category percentage caps (`overhead` <= `maxOverheadPct`, `payroll` <= `maxPayrollPct`, `consultancy` <= `maxConsultancyPct`) evaluated against the uncapped eligible direct baseline `B_base`:
    - `capCents = floor(B_base * capPct / 100)`
    - Lines in that category keep proportional or sequential eligibility up to `capCents`; any excess `amountCents - allowedCents` is quarantined (`CATEGORY_CAP_EXCEEDED`).
+   - One-click trim targets (`trimTargetCents`) solve the fixed-point equilibrium `floor(otherBase * capPct / (100 - capPct))` rounded down to whole euro cents so trimming removes 100% of excess in a single action.
 
 With `eligibleTotalCents = sum(l.eligibleAmountCents)`:
 - `theoreticalGrantMaxCents = floor(eligibleTotalCents * (100 - call.minPrivateCofinancePct) / 100)`

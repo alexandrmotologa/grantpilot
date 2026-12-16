@@ -619,7 +619,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
           line.quarantineReason === "CONSULTANCY_CAP_EXCEEDED") &&
         line.quarantinedAmountCents > 0
       ) {
-        cappedMap.set(line.id, line.eligibleAmountCents);
+        cappedMap.set(line.id, line.trimTargetCents ?? line.eligibleAmountCents);
       }
     }
     if (cappedMap.size === 0) {

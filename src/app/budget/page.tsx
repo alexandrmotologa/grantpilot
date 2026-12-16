@@ -326,11 +326,14 @@ export default function BudgetRebalancerPage() {
                           <button
                             type="button"
                             onClick={() =>
-                              trimBudgetLineToCap(line.id, line.eligibleAmountCents)
+                              trimBudgetLineToCap(
+                                line.id,
+                                line.trimTargetCents ?? line.eligibleAmountCents
+                              )
                             }
                             className="no-wrap-control text-[11px] font-medium text-[#1e3a8a] hover:underline"
                           >
-                            Trim to {formatEurFromCents(line.eligibleAmountCents)}
+                            Trim to {formatEurFromCents(line.trimTargetCents ?? line.eligibleAmountCents)}
                           </button>
                         )}
                     </div>

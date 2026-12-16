@@ -169,6 +169,7 @@ export interface SolvedBudgetLine extends BudgetLineInput {
   quarantineReason: QuarantineReason;
   quarantineLabel: string;
   capDetail?: string;
+  trimTargetCents?: number;
 }
 
 export interface BudgetSolution {
