@@ -9,8 +9,9 @@ import {
 } from "@phosphor-icons/react";
 import React, { useState } from "react";
 import { ActionLoader } from "@/components/shared/ActionLoader";
+import { deriveRelationTypeFromOwnership } from "@/lib/domain/eligibility";
 import { formatEurFromCents, parseEurToCents } from "@/lib/domain/formatters";
-import type { ExtractedClause, GrantCallRules, RelationType } from "@/lib/domain/types";
+import type { ExtractedClause, GrantCallRules } from "@/lib/domain/types";
 import { useWorkspace } from "@/lib/storage/store";
 
 export default function CallScreenerPage() {
@@ -27,7 +28,15 @@ export default function CallScreenerPage() {
     showToast,
   } = useWorkspace();
 
-  const [callText, setCallText] = useState(activeCall.rawCallText);
+  const [draftCallText, setDraftCallText] = useState<{
+    callId: string;
+    text: string;
+  } | null>(null);
+  const callText =
+    draftCallText && draftCallText.callId === activeCall.id
+      ? draftCallText.text
+      : activeCall.rawCallText;
+
   const [titleOverride, setTitleOverride] = useState("");
   const [codeOverride, setCodeOverride] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -35,11 +44,11 @@ export default function CallScreenerPage() {
 
   // Add related enterprise form state
   const [relName, setRelName] = useState("");
-  const [relType, setRelType] = useState<RelationType>("linked");
   const [relPct, setRelPct] = useState("100");
   const [relAwu, setRelAwu] = useState("12");
   const [relTurnoverEur, setRelTurnoverEur] = useState("850000");
   const [relBalanceEur, setRelBalanceEur] = useState("500000");
+  const derivedRelType = deriveRelationTypeFromOwnership(Number(relPct) || 0);
 
   const handleAnalyzeCall = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -121,7 +130,7 @@ export default function CallScreenerPage() {
         updatedAt: now,
       });
 
-      if (data.rawCallText) setCallText(data.rawCallText);
+      setDraftCallText(null);
       setSelectedFile(null);
 
       showToast(
@@ -146,7 +155,7 @@ export default function CallScreenerPage() {
     const pct = Math.min(100, Math.max(0, Number(relPct) || 0));
     addRelatedEnterprise({
       name: relName.trim(),
-      relationType: relType,
+      relationType: deriveRelationTypeFromOwnership(pct),
       ownershipPct: pct,
       headcountAwu: Math.max(0, Number(relAwu) || 0),
       annualTurnoverCents: parseEurToCents(relTurnoverEur),
@@ -176,9 +185,8 @@ export default function CallScreenerPage() {
             id="screener-preset-select"
             value={activeCall.id}
             onChange={(e) => {
-              const chosen = state.calls.find((c) => c.id === e.target.value);
               selectCall(e.target.value);
-              if (chosen) setCallText(chosen.rawCallText);
+              setDraftCallText(null);
             }}
             className="rounded-md border bg-white px-3 py-1.5 text-sm text-[#0f172a]"
           >
@@ -266,7 +274,9 @@ export default function CallScreenerPage() {
               id="call-raw-textarea"
               rows={8}
               value={callText}
-              onChange={(e) => setCallText(e.target.value)}
+              onChange={(e) =>
+                setDraftCallText({ callId: activeCall.id, text: e.target.value })
+              }
               className="w-full rounded-md border px-3 py-2 text-xs font-mono leading-relaxed bg-white text-[#0f172a]"
             />
           </div>
@@ -550,31 +560,38 @@ export default function CallScreenerPage() {
                 No linked or partner enterprises recorded (100% autonomous SME).
               </div>
             ) : (
-              state.company.relatedEnterprises.map((rel) => (
-                <div
-                  key={rel.id}
-                  className="px-3.5 py-2.5 flex items-center justify-between gap-3 text-xs"
-                >
-                  <div className="min-w-0">
-                    <div className="font-medium text-[#0f172a] truncate">
-                      {rel.name}
-                    </div>
-                    <div className="font-mono text-[#475569] mt-0.5 tabular-nums">
-                      {rel.relationType.toUpperCase()} ({rel.ownershipPct}%) ·{" "}
-                      {rel.headcountAwu} AWU ·{" "}
-                      {formatEurFromCents(rel.annualTurnoverCents)}
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => removeRelatedEnterprise(rel.id)}
-                    className="p-1.5 rounded text-[#b91c1c] hover:bg-[#fef2f2]"
-                    aria-label={`Remove ${rel.name}`}
+              state.company.relatedEnterprises.map((rel) => {
+                const aggRow = eligibility.sme.aggregations.find(
+                  (a) => a.id === rel.id
+                );
+                const effectiveType = aggRow?.relationType ?? rel.relationType;
+                const weightPct = Math.round((aggRow?.weight ?? 0) * 100);
+                return (
+                  <div
+                    key={rel.id}
+                    className="px-3.5 py-2.5 flex items-center justify-between gap-3 text-xs"
                   >
-                    <Trash size={15} />
-                  </button>
-                </div>
-              ))
+                    <div className="min-w-0">
+                      <div className="font-medium text-[#0f172a] truncate">
+                        {rel.name}
+                      </div>
+                      <div className="font-mono text-[#475569] mt-0.5 tabular-nums">
+                        {effectiveType.toUpperCase()} ({rel.ownershipPct}% stake,{" "}
+                        {weightPct}% counted) · {rel.headcountAwu} AWU ·{" "}
+                        {formatEurFromCents(rel.annualTurnoverCents)}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeRelatedEnterprise(rel.id)}
+                      className="p-1.5 rounded text-[#b91c1c] hover:bg-[#fef2f2]"
+                      aria-label={`Remove ${rel.name}`}
+                    >
+                      <Trash size={15} />
+                    </button>
+                  </div>
+                );
+              })
             )}
           </div>
 
@@ -600,18 +617,16 @@ export default function CallScreenerPage() {
                 />
               </div>
               <div>
-                <label htmlFor="rel-type" className="block text-[11px] text-[#475569] mb-1">
-                  Relation
-                </label>
-                <select
-                  id="rel-type"
-                  value={relType}
-                  onChange={(e) => setRelType(e.target.value as RelationType)}
-                  className="w-full rounded-md border px-2.5 py-1.5 text-xs bg-white"
-                >
-                  <option value="linked">Linked (&gt;50%)</option>
-                  <option value="partner">Partner (25%-50%)</option>
-                </select>
+                <div className="block text-[11px] text-[#475569] mb-1">
+                  Derived EU 2003/361 Rule
+                </div>
+                <div className="rounded-md border border-[#e2e8f0] bg-[#f8fafc] px-2.5 py-1.5 text-xs font-mono text-[#1e3a8a]">
+                  {derivedRelType === "linked"
+                    ? "LINKED (100%)"
+                    : derivedRelType === "partner"
+                      ? `PARTNER (${Math.min(50, Math.max(25, Number(relPct) || 0))}%)`
+                      : "AUTONOMOUS (0%)"}
+                </div>
               </div>
               <div>
                 <label htmlFor="rel-pct" className="block text-[11px] text-[#475569] mb-1">

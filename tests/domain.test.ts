@@ -12,6 +12,7 @@ import {
   subtractThreeYearsIso,
 } from "@/lib/domain/deminimis";
 import {
+  deriveRelationTypeFromOwnership,
   evaluateCompanyEligibility,
   evaluateSmeStatus,
   matchesExcludedNace,
@@ -31,6 +32,29 @@ describe("SME linked and partner enterprise aggregation (EU 2003/361/EC)", () =>
     );
     expect(sme.tier).toBe("small");
     expect(sme.isSme).toBe(true);
+  });
+
+  it("derives EU 2003/361/EC relation weight strictly from ownershipPct", () => {
+    expect(deriveRelationTypeFromOwnership(15)).toBe("autonomous");
+    expect(deriveRelationTypeFromOwnership(30)).toBe("partner");
+    expect(deriveRelationTypeFromOwnership(51)).toBe("linked");
+
+    const company = createSeedCompany();
+    company.relatedEnterprises = [
+      {
+        id: "rel_mismatch",
+        name: "Minority Stake Co",
+        relationType: "linked", // stale label
+        ownershipPct: 20, // < 25% -> autonomous (0%)
+        headcountAwu: 400,
+        annualTurnoverCents: 9_000_000_000,
+        balanceSheetCents: 9_000_000_000,
+      },
+    ];
+    const sme = evaluateSmeStatus(company);
+    expect(sme.aggregations[0].relationType).toBe("autonomous");
+    expect(sme.aggregations[0].weight).toBe(0);
+    expect(sme.aggregatedHeadcountAwu).toBe(24);
   });
 
   it("classifies company as non_sme when linked parent pushes headcount >= 250", () => {
@@ -122,6 +146,8 @@ describe("Budget Eligibility Quarantine & Co-Financing Solver", () => {
     // Proposed grand total = 140,000 + 26,600 + 4,000 = 170,600 EUR -> private cash = 170,600 - 62,000 = 108,600 EUR
     expect(solution.proposedGrandTotalCents).toBe(17_060_000);
     expect(solution.totalPrivateCashOutlayCents).toBe(10_860_000);
+    const overheadLine = solution.lines.find((l) => l.category === "overhead");
+    expect(overheadLine?.capDetail).toContain("Max 15%");
   });
 
   it("handles zero eligible costs without division by zero", () => {

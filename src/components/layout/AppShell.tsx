@@ -15,7 +15,7 @@ import {
 } from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useWorkspace } from "@/lib/storage/store";
 import { SettingsModal } from "./SettingsModal";
 
@@ -38,6 +38,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   } = useWorkspace();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
+
+  useEffect(() => {
+    if (!confirmReset) return;
+    const t = setTimeout(() => setConfirmReset(false), 4000);
+    return () => clearTimeout(t);
+  }, [confirmReset]);
+
+  const handleResetClick = () => {
+    if (!confirmReset) {
+      setConfirmReset(true);
+      return;
+    }
+    setConfirmReset(false);
+    void resetToSeed();
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-[#ffffff] text-[#0f172a]">
@@ -109,12 +125,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             <button
               type="button"
-              onClick={() => void resetToSeed()}
-              className="no-wrap-control hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[#cbd5e1] bg-white text-xs font-medium text-[#334155] hover:bg-[#f8fafc] active:scale-[0.98] transition"
+              onClick={handleResetClick}
+              className={`no-wrap-control hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs font-medium active:scale-[0.98] transition ${
+                confirmReset
+                  ? "border-[#fca5a5] bg-[#fef2f2] text-[#b91c1c]"
+                  : "border-[#cbd5e1] bg-white text-[#334155] hover:bg-[#f8fafc]"
+              }`}
               title="Reset workspace to default EU/ODA baseline"
             >
               <ArrowCounterClockwise size={14} aria-hidden="true" />
-              <span>Reset</span>
+              <span>{confirmReset ? "Confirm Reset" : "Reset"}</span>
             </button>
 
             <button
@@ -169,13 +189,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={() => {
+                if (!confirmReset) {
+                  setConfirmReset(true);
+                  return;
+                }
+                setConfirmReset(false);
                 setMobileMenuOpen(false);
                 void resetToSeed();
               }}
-              className="no-wrap-control flex items-center gap-2.5 px-3 py-2 rounded-md text-sm font-medium text-[#334155] hover:bg-[#f1f5f9] text-left"
+              className={`no-wrap-control flex items-center gap-2.5 px-3 py-2 rounded-md text-sm font-medium text-left ${
+                confirmReset
+                  ? "bg-[#fef2f2] text-[#b91c1c]"
+                  : "text-[#334155] hover:bg-[#f1f5f9]"
+              }`}
             >
               <ArrowCounterClockwise size={16} aria-hidden="true" />
-              <span>Reset Baseline</span>
+              <span>{confirmReset ? "Confirm Reset Baseline" : "Reset Baseline"}</span>
             </button>
           </nav>
         )}

@@ -20,6 +20,7 @@ export default function ProgramsAndAidPage() {
     activeCall,
     deMinimis,
     selectCall,
+    deleteCall,
     updateCallRules,
     setWindowMode,
     setReferenceDate,
@@ -129,13 +130,24 @@ export default function ProgramsAndAidPage() {
               >
                 Application Reference Date
               </label>
-              <input
-                id="dm-reference-date"
-                type="date"
-                value={state.referenceDate}
-                onChange={(e) => setReferenceDate(e.target.value)}
-                className="w-full rounded-md border px-3 py-2 text-sm font-mono bg-white"
-              />
+              <div className="flex items-center gap-2">
+                <input
+                  id="dm-reference-date"
+                  type="date"
+                  value={state.referenceDate}
+                  onChange={(e) => setReferenceDate(e.target.value)}
+                  className="flex-1 rounded-md border px-3 py-2 text-sm font-mono bg-white"
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    setReferenceDate(new Date().toISOString().slice(0, 10))
+                  }
+                  className="no-wrap-control px-3 py-2 rounded-md border border-[#cbd5e1] bg-white text-xs font-medium text-[#1e3a8a] hover:bg-[#f8fafc]"
+                >
+                  Today
+                </button>
+              </div>
             </div>
 
             <label className="flex items-center gap-2.5 text-sm text-[#0f172a] cursor-pointer pt-1">
@@ -174,22 +186,34 @@ export default function ProgramsAndAidPage() {
             </span>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 items-center">
             {state.calls.map((c) => {
               const active = c.id === activeCall.id;
               return (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => selectCall(c.id)}
-                  className={`no-wrap-control px-3 py-1.5 rounded-md text-xs font-medium border transition ${
-                    active
-                      ? "bg-[#1e3a8a] text-white border-[#1e3a8a]"
-                      : "bg-white text-[#334155] border-[#cbd5e1] hover:bg-[#f8fafc]"
-                  }`}
-                >
-                  {c.programCode}
-                </button>
+                <div key={c.id} className="inline-flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => selectCall(c.id)}
+                    className={`no-wrap-control px-3 py-1.5 rounded-md text-xs font-medium border transition ${
+                      active
+                        ? "bg-[#1e3a8a] text-white border-[#1e3a8a]"
+                        : "bg-white text-[#334155] border-[#cbd5e1] hover:bg-[#f8fafc]"
+                    }`}
+                  >
+                    {c.programCode}
+                  </button>
+                  {state.calls.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => deleteCall(c.id)}
+                      className="p-1 rounded text-[#475569] hover:text-[#b91c1c] hover:bg-[#fef2f2]"
+                      aria-label={`Delete ${c.programCode}`}
+                      title={`Remove ${c.programCode}`}
+                    >
+                      <Trash size={13} />
+                    </button>
+                  )}
+                </div>
               );
             })}
           </div>
@@ -207,6 +231,24 @@ export default function ProgramsAndAidPage() {
                 onChange={(e) =>
                   updateCallRules(activeCall.id, {
                     programMaxGrantCents: parseEurToCents(e.target.value),
+                  })
+                }
+                className="w-full rounded-md border px-2.5 py-1.5 text-xs font-mono bg-white"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="rule-min-grant" className="block text-xs text-[#475569] mb-1">
+                Program Min Grant (EUR)
+              </label>
+              <input
+                id="rule-min-grant"
+                type="number"
+                min={0}
+                value={Math.round(activeCall.rules.programMinGrantCents / 100)}
+                onChange={(e) =>
+                  updateCallRules(activeCall.id, {
+                    programMinGrantCents: parseEurToCents(e.target.value),
                   })
                 }
                 className="w-full rounded-md border px-2.5 py-1.5 text-xs font-mono bg-white"
@@ -251,6 +293,92 @@ export default function ProgramsAndAidPage() {
                       100,
                       Math.max(0, Number(e.target.value) || 0)
                     ),
+                  })
+                }
+                className="w-full rounded-md border px-2.5 py-1.5 text-xs font-mono bg-white"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="rule-payroll-cap" className="block text-xs text-[#475569] mb-1">
+                Max Payroll (%)
+              </label>
+              <input
+                id="rule-payroll-cap"
+                type="number"
+                min={0}
+                max={100}
+                value={activeCall.rules.maxPayrollPct}
+                onChange={(e) =>
+                  updateCallRules(activeCall.id, {
+                    maxPayrollPct: Math.min(
+                      100,
+                      Math.max(0, Number(e.target.value) || 0)
+                    ),
+                  })
+                }
+                className="w-full rounded-md border px-2.5 py-1.5 text-xs font-mono bg-white"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="rule-consultancy-cap" className="block text-xs text-[#475569] mb-1">
+                Max Consultancy (%)
+              </label>
+              <input
+                id="rule-consultancy-cap"
+                type="number"
+                min={0}
+                max={100}
+                value={activeCall.rules.maxConsultancyPct}
+                onChange={(e) =>
+                  updateCallRules(activeCall.id, {
+                    maxConsultancyPct: Math.min(
+                      100,
+                      Math.max(0, Number(e.target.value) || 0)
+                    ),
+                  })
+                }
+                className="w-full rounded-md border px-2.5 py-1.5 text-xs font-mono bg-white"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="rule-min-years" className="block text-xs text-[#475569] mb-1">
+                Min Operating Years
+              </label>
+              <input
+                id="rule-min-years"
+                type="number"
+                min={0}
+                max={50}
+                value={activeCall.rules.minOperatingYears}
+                onChange={(e) =>
+                  updateCallRules(activeCall.id, {
+                    minOperatingYears: Math.min(
+                      50,
+                      Math.max(0, Number(e.target.value) || 0)
+                    ),
+                  })
+                }
+                className="w-full rounded-md border px-2.5 py-1.5 text-xs font-mono bg-white"
+              />
+            </div>
+
+            <div className="col-span-2">
+              <label htmlFor="rule-excluded-nace" className="block text-xs text-[#475569] mb-1">
+                Excluded NACE Prefixes (comma-separated)
+              </label>
+              <input
+                id="rule-excluded-nace"
+                type="text"
+                value={activeCall.rules.excludedNacePrefixes.join(", ")}
+                onChange={(e) =>
+                  updateCallRules(activeCall.id, {
+                    excludedNacePrefixes: e.target.value
+                      .split(",")
+                      .map((s) => s.trim())
+                      .filter(Boolean),
                   })
                 }
                 className="w-full rounded-md border px-2.5 py-1.5 text-xs font-mono bg-white"

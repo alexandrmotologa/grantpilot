@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseCallGuidelinesDeterministically } from "@/lib/ai/fallback";
+import { createDefaultWorkspaceState } from "@/lib/data/seed";
+import { WorkspaceStateSchema } from "@/lib/domain/schemas";
 import { extractCallTextFromBuffer } from "@/lib/utils/file-parser";
 import {
   assertPublicHttpsWebhookUrl,
@@ -39,6 +41,33 @@ Indirect overhead is capped at 12% and project payroll is capped at 40%.`;
     );
     expect(parsed.clauses.length).toBeGreaterThanOrEqual(4);
     expect(parsed.clauses.every((c) => c.verifiedInSource)).toBe(true);
+  });
+
+  it("extracts NACE 20, 23, 28, 31 when explicitly excluded while ignoring 2023/2831 and percentages", () => {
+    const text = `INDUSTRIAL GRANT (IND-2026)
+Article 2. Excluded Sectors and State Aid
+2.1 Under EU Regulation 2023/2831 and 2003/361/EC, grants shall not support NACE sectors 20, 23, 28, or 31, nor activities with 30% foreign ownership over 12 months.`;
+    const parsed = parseCallGuidelinesDeterministically(text);
+    expect(parsed.rules.excludedNacePrefixes).toEqual(
+      expect.arrayContaining(["20", "23", "28", "31"])
+    );
+    expect(parsed.rules.excludedNacePrefixes).not.toContain("30");
+    expect(parsed.rules.excludedNacePrefixes).not.toContain("12");
+  });
+});
+
+describe("Strict Workspace Zod Validation", () => {
+  it("accepts valid default workspace and rejects negative amounts or invalid percentages", () => {
+    const valid = createDefaultWorkspaceState("ws_test_1234");
+    expect(WorkspaceStateSchema.safeParse(valid).success).toBe(true);
+
+    const invalid = structuredClone(valid);
+    invalid.budgetLines[0].amountCents = -500;
+    expect(WorkspaceStateSchema.safeParse(invalid).success).toBe(false);
+
+    const invalidPct = structuredClone(valid);
+    invalidPct.company.relatedEnterprises[0].ownershipPct = 150;
+    expect(WorkspaceStateSchema.safeParse(invalidPct).success).toBe(false);
   });
 });
 

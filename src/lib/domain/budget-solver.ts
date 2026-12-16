@@ -1,3 +1,4 @@
+import { formatEurFromCents } from "./formatters";
 import type {
   BudgetCategory,
   BudgetLineInput,
@@ -38,6 +39,7 @@ function applyCategoryCap(params: {
     }
     if (line.eligibleAmountCents <= remainingCapCents) {
       remainingCapCents -= line.eligibleAmountCents;
+      line.capDetail = `Within ${params.maxPct}% cap (${formatEurFromCents(maxAllowedCents)} max of ${formatEurFromCents(params.referenceBaseCents)})`;
       continue;
     }
     const allowed = Math.max(0, remainingCapCents);
@@ -46,6 +48,7 @@ function applyCategoryCap(params: {
     line.quarantinedAmountCents += excess;
     line.quarantineReason = params.reason;
     line.quarantineLabel = QUARANTINE_LABELS[params.reason];
+    line.capDetail = `Max ${params.maxPct}% of ${formatEurFromCents(params.referenceBaseCents)} = ${formatEurFromCents(maxAllowedCents)}`;
     remainingCapCents = 0;
   }
 }
@@ -218,6 +221,7 @@ export function solveBudgetCoFinancing(params: {
   return {
     lines: solvedLines,
     proposedGrandTotalCents,
+    preCapEligibleBaseCents,
     eligibleTotalCents,
     quarantinedTotalCents,
     quarantinedVatCents,

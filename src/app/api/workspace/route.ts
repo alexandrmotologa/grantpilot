@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createDefaultWorkspaceState } from "@/lib/data/seed";
+import { WorkspaceIdSchema, WorkspaceStateSchema } from "@/lib/domain/schemas";
 import type { WorkspaceState } from "@/lib/domain/types";
 import {
   isSupabaseConfigured,
@@ -8,31 +9,14 @@ import {
   saveWorkspaceToSupabase,
 } from "@/lib/storage/supabase-server";
 
-const WorkspaceIdSchema = z
-  .string()
-  .trim()
-  .min(4)
-  .max(64)
-  .regex(/^[a-zA-Z0-9_-]+$/);
-
-const SaveBodySchema = z.object({
-  workspaceId: WorkspaceIdSchema,
-  state: z.object({
+const SaveBodySchema = z
+  .object({
     workspaceId: WorkspaceIdSchema,
-    version: z.number().int().min(1),
-    activeCallId: z.string().min(1).max(80),
-    windowMode: z.enum(["trailing_3x365", "three_fiscal_years"]),
-    referenceDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-    includePendingAid: z.boolean(),
-    company: z.record(z.unknown()),
-    calls: z.array(z.record(z.unknown())).min(1).max(30),
-    aidLedger: z.array(z.record(z.unknown())).max(100),
-    budgetLines: z.array(z.record(z.unknown())).max(100),
-    cfoSignOff: z.record(z.unknown()).nullable(),
-    auditLog: z.array(z.record(z.unknown())).max(100),
-    outbox: z.array(z.record(z.unknown())).max(100),
-  }),
-});
+    state: WorkspaceStateSchema,
+  })
+  .refine((data) => data.workspaceId === data.state.workspaceId, {
+    message: "workspaceId mismatch between body and state.",
+  });
 
 export async function GET(req: NextRequest) {
   const rawId = req.nextUrl.searchParams.get("workspaceId") ?? "default-workspace";
@@ -82,7 +66,13 @@ export async function PUT(req: NextRequest) {
   const parsed = SaveBodySchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: "Workspace payload validation failed." },
+      {
+        error: "Workspace payload validation failed.",
+        details: parsed.error.issues.slice(0, 5).map((i) => ({
+          path: i.path.join("."),
+          message: i.message,
+        })),
+      },
       { status: 400 }
     );
   }
@@ -96,7 +86,7 @@ export async function PUT(req: NextRequest) {
   }
 
   const ok = await saveWorkspaceToSupabase(
-    parsed.data.state as unknown as WorkspaceState
+    parsed.data.state as WorkspaceState
   );
   return NextResponse.json({
     saved: ok,

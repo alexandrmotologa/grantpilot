@@ -39,9 +39,19 @@ export default function BudgetRebalancerPage() {
     addBudgetLine,
     updateBudgetLine,
     removeBudgetLine,
+    trimBudgetLineToCap,
+    trimAllCappedLines,
     signOffBudget,
     showToast,
   } = useWorkspace();
+
+  const hasCappedLines = budget.lines.some(
+    (l) =>
+      (l.quarantineReason === "OVERHEAD_CAP_EXCEEDED" ||
+        l.quarantineReason === "PAYROLL_CAP_EXCEEDED" ||
+        l.quarantineReason === "CONSULTANCY_CAP_EXCEEDED") &&
+      l.quarantinedAmountCents > 0
+  );
 
   const [newLabel, setNewLabel] = useState("");
   const [newCategory, setNewCategory] = useState<BudgetCategory>("equipment");
@@ -103,6 +113,15 @@ export default function BudgetRebalancerPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {hasCappedLines && (
+            <button
+              type="button"
+              onClick={trimAllCappedLines}
+              className="no-wrap-control inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-[#fcd34d] bg-[#fffbeb] text-xs font-medium text-[#92400e] hover:bg-[#fef3c7]"
+            >
+              <span>Auto-Trim Excess</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={() =>
@@ -283,17 +302,38 @@ export default function BudgetRebalancerPage() {
                     {formatEurFromCents(line.quarantinedAmountCents)}
                   </td>
                   <td className="py-3 px-4">
-                    <span
-                      className={`no-wrap-control inline-flex px-2 py-0.5 rounded text-[11px] font-medium ${
-                        line.quarantinedAmountCents === 0
-                          ? "bg-[#f0fdf4] text-[#166534]"
-                          : line.eligibleAmountCents > 0
-                            ? "bg-[#fffbeb] text-[#92400e]"
-                            : "bg-[#fef2f2] text-[#b91c1c]"
-                      }`}
-                    >
-                      {line.quarantineLabel}
-                    </span>
+                    <div className="flex flex-col items-start gap-1">
+                      <span
+                        className={`no-wrap-control inline-flex px-2 py-0.5 rounded text-[11px] font-medium ${
+                          line.quarantinedAmountCents === 0
+                            ? "bg-[#f0fdf4] text-[#166534]"
+                            : line.eligibleAmountCents > 0
+                              ? "bg-[#fffbeb] text-[#92400e]"
+                              : "bg-[#fef2f2] text-[#b91c1c]"
+                        }`}
+                      >
+                        {line.quarantineLabel}
+                      </span>
+                      {line.capDetail && (
+                        <span className="text-[11px] font-mono text-[#475569]">
+                          {line.capDetail}
+                        </span>
+                      )}
+                      {(line.quarantineReason === "OVERHEAD_CAP_EXCEEDED" ||
+                        line.quarantineReason === "PAYROLL_CAP_EXCEEDED" ||
+                        line.quarantineReason === "CONSULTANCY_CAP_EXCEEDED") &&
+                        line.quarantinedAmountCents > 0 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              trimBudgetLineToCap(line.id, line.eligibleAmountCents)
+                            }
+                            className="no-wrap-control text-[11px] font-medium text-[#1e3a8a] hover:underline"
+                          >
+                            Trim to {formatEurFromCents(line.eligibleAmountCents)}
+                          </button>
+                        )}
+                    </div>
                   </td>
                   <td className="py-3 px-4 text-center">
                     <input

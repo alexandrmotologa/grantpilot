@@ -168,11 +168,13 @@ export interface SolvedBudgetLine extends BudgetLineInput {
   quarantinedAmountCents: number;
   quarantineReason: QuarantineReason;
   quarantineLabel: string;
+  capDetail?: string;
 }
 
 export interface BudgetSolution {
   lines: SolvedBudgetLine[];
   proposedGrandTotalCents: number;
+  preCapEligibleBaseCents: number;
   eligibleTotalCents: number;
   quarantinedTotalCents: number;
   quarantinedVatCents: number;

@@ -6,10 +6,20 @@ import type {
   EligibilityCheckItem,
   EligibilityEvaluation,
   GrantCall,
+  RelationType,
   SmeAggregationRow,
   SmeEvaluationResult,
   SmeTier,
 } from "./types";
+
+export function deriveRelationTypeFromOwnership(
+  ownershipPct: number
+): RelationType {
+  const pct = Math.min(100, Math.max(0, ownershipPct));
+  if (pct > 50) return "linked";
+  if (pct >= 25) return "partner";
+  return "autonomous";
+}
 
 const MICRO_TURNOVER_CAP = 200_000_000; // EUR 2,000,000
 const SMALL_TURNOVER_CAP = 1_000_000_000; // EUR 10,000,000
@@ -55,10 +65,11 @@ export function evaluateSmeStatus(company: CompanyProfile): SmeEvaluationResult 
   const aggregations: SmeAggregationRow[] = company.relatedEnterprises.map(
     (rel) => {
       const pct = Math.min(100, Math.max(0, rel.ownershipPct));
+      const effectiveRelation = deriveRelationTypeFromOwnership(pct);
       let weight = 0;
-      if (rel.relationType === "linked" || pct > 50) {
+      if (effectiveRelation === "linked") {
         weight = 1;
-      } else if (rel.relationType === "partner" || (pct >= 25 && pct <= 50)) {
+      } else if (effectiveRelation === "partner") {
         weight = pct / 100;
       }
 
@@ -78,7 +89,7 @@ export function evaluateSmeStatus(company: CompanyProfile): SmeEvaluationResult 
       return {
         id: rel.id,
         name: rel.name,
-        relationType: rel.relationType,
+        relationType: effectiveRelation,
         ownershipPct: pct,
         weight,
         addedHeadcountAwu,

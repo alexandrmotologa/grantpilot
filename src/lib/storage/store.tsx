@@ -64,6 +64,7 @@ interface WorkspaceContextValue {
   updateIntegrationSettings: (next: ClientIntegrationSettings) => void;
   selectCall: (callId: string) => void;
   addAnalyzedCall: (call: GrantCall) => void;
+  deleteCall: (callId: string) => void;
   updateCallRules: (callId: string, patch: Partial<GrantCallRules>) => void;
   updateCompany: (patch: Partial<CompanyProfile>) => void;
   addRelatedEnterprise: (rel: Omit<RelatedEnterprise, "id">) => void;
@@ -76,6 +77,8 @@ interface WorkspaceContextValue {
   addBudgetLine: (line: Omit<BudgetLineInput, "id">) => void;
   updateBudgetLine: (id: string, patch: Partial<BudgetLineInput>) => void;
   removeBudgetLine: (id: string) => void;
+  trimBudgetLineToCap: (lineId: string, eligibleAmountCents: number) => void;
+  trimAllCappedLines: () => void;
   signOffBudget: (signedBy: string, role: string) => Promise<void>;
   dispatchWebhook: (recipient?: string) => Promise<void>;
   recordAuditEvent: (action: string, summary: string, targetId?: string) => void;
@@ -228,7 +231,11 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const mutate = useCallback(
     (updater: (prev: WorkspaceState) => WorkspaceState) => {
       setState((prev) => {
-        const next = updater(prev);
+        const draft = updater(prev);
+        const next: WorkspaceState = {
+          ...draft,
+          version: prev.version + 1,
+        };
         persistWorkspace(next);
         return next;
       });
@@ -358,6 +365,37 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       }));
     },
     [mutate]
+  );
+
+  const deleteCall = useCallback(
+    (callId: string) => {
+      if (state.calls.length <= 1) {
+        showToast("warning", "At least one grant call must remain in the catalog.");
+        return;
+      }
+      mutate((prev) => {
+        if (prev.calls.length <= 1) return prev;
+        const removed = prev.calls.find((c) => c.id === callId);
+        const remaining = prev.calls.filter((c) => c.id !== callId);
+        const nextActive =
+          prev.activeCallId === callId ? remaining[0].id : prev.activeCallId;
+        return {
+          ...prev,
+          activeCallId: nextActive,
+          cfoSignOff: null,
+          calls: remaining,
+          auditLog: appendAudit(
+            prev.auditLog,
+            "Auditor",
+            "CALL_DELETED",
+            `Removed grant call ${removed?.programCode ?? callId} from catalog.`,
+            callId
+          ),
+        };
+      });
+      showToast("info", "Grant call removed from workspace catalog.");
+    },
+    [mutate, showToast, state.calls.length]
   );
 
   const updateCallRules = useCallback(
@@ -545,6 +583,64 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     },
     [mutate, showToast]
   );
+
+  const trimBudgetLineToCap = useCallback(
+    (lineId: string, eligibleAmountCents: number) => {
+      const targetCents = Math.max(0, Math.round(eligibleAmountCents));
+      mutate((prev) => {
+        const target = prev.budgetLines.find((l) => l.id === lineId);
+        if (!target) return prev;
+        return {
+          ...prev,
+          cfoSignOff: null,
+          budgetLines: prev.budgetLines.map((l) =>
+            l.id === lineId ? { ...l, amountCents: targetCents } : l
+          ),
+          auditLog: appendAudit(
+            prev.auditLog,
+            "Finance",
+            "BUDGET_TRIMMED_TO_CAP",
+            `Trimmed ${target.label} from ${formatEurFromCents(target.amountCents)} to ${formatEurFromCents(targetCents)}.`,
+            lineId
+          ),
+        };
+      });
+      showToast("success", `Line trimmed to ${formatEurFromCents(targetCents)} cap.`);
+    },
+    [mutate, showToast]
+  );
+
+  const trimAllCappedLines = useCallback(() => {
+    const cappedMap = new Map<string, number>();
+    for (const line of budget.lines) {
+      if (
+        (line.quarantineReason === "OVERHEAD_CAP_EXCEEDED" ||
+          line.quarantineReason === "PAYROLL_CAP_EXCEEDED" ||
+          line.quarantineReason === "CONSULTANCY_CAP_EXCEEDED") &&
+        line.quarantinedAmountCents > 0
+      ) {
+        cappedMap.set(line.id, line.eligibleAmountCents);
+      }
+    }
+    if (cappedMap.size === 0) {
+      showToast("info", "No category-capped budget lines require trimming.");
+      return;
+    }
+    mutate((prev) => ({
+      ...prev,
+      cfoSignOff: null,
+      budgetLines: prev.budgetLines.map((l) =>
+        cappedMap.has(l.id) ? { ...l, amountCents: cappedMap.get(l.id)! } : l
+      ),
+      auditLog: appendAudit(
+        prev.auditLog,
+        "Finance",
+        "BUDGET_AUTO_TRIMMED",
+        `Aligned ${cappedMap.size} capped line(s) to call ceiling percentages.`
+      ),
+    }));
+    showToast("success", `Trimmed ${cappedMap.size} capped line(s) to call ceilings.`);
+  }, [budget.lines, mutate, showToast]);
 
   const signOffBudget = useCallback(
     async (signedBy: string, role: string) => {
@@ -736,6 +832,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       updateIntegrationSettings,
       selectCall,
       addAnalyzedCall,
+      deleteCall,
       updateCallRules,
       updateCompany,
       addRelatedEnterprise,
@@ -748,6 +845,8 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       addBudgetLine,
       updateBudgetLine,
       removeBudgetLine,
+      trimBudgetLineToCap,
+      trimAllCappedLines,
       signOffBudget,
       dispatchWebhook,
       recordAuditEvent,
@@ -769,6 +868,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       updateIntegrationSettings,
       selectCall,
       addAnalyzedCall,
+      deleteCall,
       updateCallRules,
       updateCompany,
       addRelatedEnterprise,
@@ -781,6 +881,8 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       addBudgetLine,
       updateBudgetLine,
       removeBudgetLine,
+      trimBudgetLineToCap,
+      trimAllCappedLines,
       signOffBudget,
       dispatchWebhook,
       recordAuditEvent,

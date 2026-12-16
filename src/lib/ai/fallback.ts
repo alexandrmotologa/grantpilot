@@ -61,11 +61,25 @@ function extractExcludedNaceCodes(sentences: string[]): string[] {
     if (!/(excluded|ineligible|shall not|prohibited|restricted)/i.test(s)) {
       continue;
     }
-    const matches = s.match(/\b\d{2}(?:\.\d{1,2})?\b/g) ?? [];
+    if (
+      !/(nace|caem|sector|division|activities|production|manufacture|mining|extraction|gambling|retail|brokerage|forestry|financial|tobacco)/i.test(
+        s
+      )
+    ) {
+      continue;
+    }
+
+    const sanitized = s
+      .replace(/^(?:article|section|clause)\s+\d+(?:\.\d+)?\b/i, " ")
+      .replace(/^\d+\.\d+\s+/, " ")
+      .replace(/\b(?:19|20)\d{2}\/\d{2,4}(?:\/[A-Za-z]+)?\b/g, " ")
+      .replace(/\b\d+(?:[.,]\d+)?\s*%/g, " ")
+      .replace(/\b\d+(?:[.,]\d+)?\s+(?:percent|years?|yrs?|months?|days?)\b/gi, " ")
+      .replace(/(?:EUR|€)\s*[\d.,]+/gi, " ");
+
+    const matches = sanitized.match(/\b\d{2}(?:\.\d{1,2})?\b/g) ?? [];
     for (const code of matches) {
-      if (code !== "20" && code !== "23" && code !== "28" && code !== "31") {
-        codes.add(code);
-      }
+      codes.add(code);
     }
   }
   return Array.from(codes).slice(0, 12);

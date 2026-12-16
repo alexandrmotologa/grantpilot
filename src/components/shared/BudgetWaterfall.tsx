@@ -126,10 +126,18 @@ export function BudgetWaterfall({ budget }: { budget: BudgetSolution }) {
           return (
             <div
               key={bar.id}
-              className="grid grid-cols-[118px_1fr_104px] sm:grid-cols-[140px_1fr_120px] items-center gap-3"
+              className="grid grid-cols-[124px_1fr_104px] sm:grid-cols-[164px_1fr_120px] items-center gap-3"
             >
-              <div className="text-xs font-medium text-[#334155] truncate">
-                {bar.label}
+              <div className="min-w-0">
+                <div className="text-xs font-medium text-[#334155] truncate">
+                  {bar.label}
+                </div>
+                {bar.id === "private" && (
+                  <div className="text-[10px] font-mono text-[#475569] tabular-nums">
+                    {formatEurFromCents(budget.requiredPrivateCofinanceOnEligibleCents)} +{" "}
+                    {formatEurFromCents(budget.quarantinedTotalCents)}
+                  </div>
+                )}
               </div>
 
               <div className="relative h-6 rounded bg-[#f8fafc] border border-[#e2e8f0] overflow-hidden">
@@ -175,6 +183,14 @@ export function BudgetWaterfall({ budget }: { budget: BudgetSolution }) {
             {budget.grantIntensityEffectivePct}%
           </span>
         </div>
+      </div>
+
+      <div className="mt-3 pt-2.5 border-t border-[#e2e8f0] flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[#475569] tabular-nums">
+        <span>
+          Reconciliation: {formatEurFromCents(grant)} Grant +{" "}
+          {formatEurFromCents(privateCash)} Private ={" "}
+          {formatEurFromCents(budget.proposedGrandTotalCents)} Total
+        </span>
       </div>
     </section>
   );
