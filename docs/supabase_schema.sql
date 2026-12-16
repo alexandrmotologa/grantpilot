@@ -62,7 +62,7 @@ CREATE TABLE IF NOT EXISTS public.grantpilot_workspaces (
 );
 
 CREATE TABLE IF NOT EXISTS public.grantpilot_calls (
-  id text PRIMARY KEY,
+  id text NOT NULL,
   workspace_id text NOT NULL REFERENCES public.grantpilot_workspaces(id) ON DELETE CASCADE,
   title text NOT NULL,
   authority text NOT NULL,
@@ -73,11 +73,12 @@ CREATE TABLE IF NOT EXISTS public.grantpilot_calls (
   analysis_source text NOT NULL DEFAULT 'deterministic',
   analysis_provider text NOT NULL DEFAULT 'deterministic',
   created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now()
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (workspace_id, id)
 );
 
 CREATE TABLE IF NOT EXISTS public.grantpilot_aid_ledger (
-  id text PRIMARY KEY,
+  id text NOT NULL,
   workspace_id text NOT NULL REFERENCES public.grantpilot_workspaces(id) ON DELETE CASCADE,
   program_name text NOT NULL,
   authority text NOT NULL,
@@ -87,27 +88,30 @@ CREATE TABLE IF NOT EXISTS public.grantpilot_aid_ledger (
   amount_cents bigint NOT NULL,
   status text NOT NULL DEFAULT 'AWARDED',
   reference_number text NOT NULL DEFAULT '',
-  updated_at timestamptz NOT NULL DEFAULT now()
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (workspace_id, id)
 );
 
 CREATE TABLE IF NOT EXISTS public.grantpilot_audit_log (
-  id text PRIMARY KEY,
+  id text NOT NULL,
   workspace_id text NOT NULL REFERENCES public.grantpilot_workspaces(id) ON DELETE CASCADE,
   actor text NOT NULL,
   action text NOT NULL,
   target_id text NOT NULL DEFAULT '',
   summary text NOT NULL,
-  created_at timestamptz NOT NULL DEFAULT now()
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (workspace_id, id)
 );
 
 CREATE TABLE IF NOT EXISTS public.grantpilot_outbox (
-  id text PRIMARY KEY,
+  id text NOT NULL,
   workspace_id text NOT NULL REFERENCES public.grantpilot_workspaces(id) ON DELETE CASCADE,
   channel text NOT NULL,
   recipient text NOT NULL,
   payload jsonb NOT NULL,
   status text NOT NULL DEFAULT 'QUEUED',
-  created_at timestamptz NOT NULL DEFAULT now()
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (workspace_id, id)
 );
 
 CREATE TABLE IF NOT EXISTS public.grantpilot_rate_limits (
