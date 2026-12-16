@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "@phosphor-icons/react";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import type { AIProviderName } from "@/lib/ai/request-config";
 import { useWorkspace } from "@/lib/storage/store";
 
@@ -12,13 +12,40 @@ function SettingsModalContent({ onClose }: { onClose: () => void }) {
   );
   const [apiKey, setApiKey] = useState(integrationSettings.apiKey);
   const [webhookUrl, setWebhookUrl] = useState(integrationSettings.webhookUrl);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const selectRef = useRef<HTMLSelectElement>(null);
 
   useEffect(() => {
+    const previousFocus = document.activeElement as HTMLElement | null;
+    selectRef.current?.focus();
+
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (e.key === "Tab" && dialogRef.current) {
+        const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
+
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      previousFocus?.focus();
+    };
   }, [onClose]);
 
   return (
@@ -31,7 +58,10 @@ function SettingsModalContent({ onClose }: { onClose: () => void }) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-lg rounded-lg border border-[#e2e8f0] bg-white shadow-xl">
+      <div
+        ref={dialogRef}
+        className="w-full max-w-lg rounded-lg border border-[#e2e8f0] bg-white shadow-xl"
+      >
         <div className="flex items-center justify-between px-5 py-4 border-b border-[#e2e8f0]">
           <h2
             id="settings-modal-title"
@@ -65,6 +95,7 @@ function SettingsModalContent({ onClose }: { onClose: () => void }) {
               Call Extractor Mode
             </label>
             <select
+              ref={selectRef}
               id="ai-provider-select"
               value={provider}
               onChange={(e) => setProvider(e.target.value as AIProviderName)}

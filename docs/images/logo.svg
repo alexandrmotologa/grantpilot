@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <clipPath id="squircle-clip">
+      <rect x="24" y="24" width="976" height="976" rx="220" />
+    </clipPath>
+
+    <linearGradient id="cyan-optic" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f5ff"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+
+    <linearGradient id="gold-crest" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+
+    <linearGradient id="navy-armor" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1e3a8a"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+
+    <filter id="subtle-shadow" x="-12%" y="-12%" width="124%" height="124%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#0f172a" flood-opacity="0.14" />
+    </filter>
+  </defs>
+
+  <!-- Clean White Squircle Container -->
+  <rect x="24" y="24" width="976" height="976" rx="220" fill="#ffffff" stroke="#e2e8f0" stroke-width="6" />
+
+  <g clip-path="url(#squircle-clip)">
+    <g transform="translate(512, 534)" filter="url(#subtle-shadow)">
+
+      <!-- Hexagonal Architectural Gateway -->
+      <polygon points="0,-412 356,-206 356,206 0,412 -356,206 -356,-206"
+        fill="none" stroke="#0f172a" stroke-width="40" stroke-linejoin="round" />
+      <polygon points="0,-376 325,-188 325,188 0,376 -325,188 -325,-188"
+        fill="none" stroke="#00f5ff" stroke-width="4" opacity="0.45" stroke-dasharray="16, 12" />
+
+      <!-- 100% Watertight Solid Base Silhouette (Royal Stag + Sweeping Antlers Framed Inside Hex) -->
+      <path d="
+        M 0,-74
+        L -48,-94 L -94,-146 L -158,-172 L -200,-234 L -158,-192
+        L -184,-268 L -140,-202 L -114,-290 L -94,-206 L -54,-274 L -56,-178 L -32,-112
+        L -68,-94 L -170,-124 L -202,-80 L -122,-60
+        L -140,-2 L -110,72 L -134,164 L 0,264
+        L 134,164 L 110,72 L 140,-2
+        L 122,-60 L 202,-80 L 170,-124 L 68,-94
+        L 32,-112 L 56,-178 L 54,-274 L 94,-206 L 114,-290 L 140,-202 L 184,-268 L 158,-192 L 200,-234 L 158,-172 L 94,-146 L 48,-94 Z
+      " fill="#0b0f19" />
+
+      <!-- Symmetrical Left & Right Sweeping Antlers with Pointed Institutional Gold Tines -->
+      <polygon points="-32,-112 -94,-146 -158,-172 -142,-198 -78,-160 -48,-94" fill="#1e3a8a" />
+      <polygon points="-158,-172 -200,-234 -158,-192 -142,-198" fill="url(#gold-crest)" />
+      <polygon points="-142,-198 -184,-268 -140,-202 -118,-182" fill="#d97706" />
+      <polygon points="-118,-182 -114,-290 -94,-206 -86,-168" fill="url(#gold-crest)" />
+      <polygon points="-78,-160 -54,-274 -56,-178 -46,-126" fill="#334155" />
+
+      <polygon points="32,-112 94,-146 158,-172 142,-198 78,-160 48,-94" fill="#1e3a8a" />
+      <polygon points="158,-172 200,-234 158,-192 142,-198" fill="url(#gold-crest)" />
+      <polygon points="142,-198 184,-268 140,-202 118,-182" fill="#d97706" />
+      <polygon points="118,-182 114,-290 94,-206 86,-168" fill="url(#gold-crest)" />
+      <polygon points="78,-160 54,-274 56,-178 46,-126" fill="#334155" />
+
+      <!-- Tapered Alert Ears -->
+      <polygon points="-66,-94 -170,-124 -202,-80 -122,-60" fill="#1e293b" />
+      <polygon points="-94,-90 -164,-114 -182,-84 -122,-68" fill="#475569" />
+      <polygon points="66,-94 170,-124 202,-80 122,-60" fill="#0f172a" />
+      <polygon points="94,-90 164,-114 182,-84 122,-68" fill="#334155" />
+
+      <!-- Crown & Forehead Armor -->
+      <polygon points="0,-106 -62,-82 -44,-24 0,-12" fill="#334155" />
+      <polygon points="0,-106 62,-82 44,-24 0,-12" fill="#1e293b" />
+      <polygon points="0,-92 -22,-54 0,-22 22,-54" fill="url(#gold-crest)" />
+
+      <!-- Cheekbones & Orbital Planes -->
+      <polygon points="-62,-82 -140,-4 -104,48 -44,-24" fill="#1e293b" />
+      <polygon points="62,-82 140,-4 104,48 44,-24" fill="#0f172a" />
+      <polygon points="-140,-4 -110,72 -58,92 -104,48" fill="#334155" />
+      <polygon points="140,-4 110,72 58,92 104,48" fill="#1e293b" />
+
+      <!-- Tapered Muzzle & Nose Bridge -->
+      <polygon points="0,-12 -44,-24 -30,74 0,94" fill="#475569" />
+      <polygon points="0,-12 44,-24 30,74 0,94" fill="#334155" />
+      <polygon points="-44,-24 -104,48 -58,92 -30,74" fill="#1e3a8a" />
+      <polygon points="44,-24 104,48 58,92 30,74" fill="#172554" />
+
+      <!-- Lateral Muzzle Pads & Sculpted Nose -->
+      <polygon points="-30,74 -58,92 -34,134 0,124" fill="#94a3b8" />
+      <polygon points="30,74 58,92 34,134 0,124" fill="#64748b" />
+      <polygon points="0,84 -28,102 0,130 28,102" fill="#0b0f19" />
+      <polygon points="-34,134 0,124 34,134 0,156" fill="#334155" />
+
+      <!-- Muscular Royal Navy Chest & Neck Armor -->
+      <polygon points="0,156 -58,92 -110,72 -134,164 0,264" fill="url(#navy-armor)" />
+      <polygon points="0,156 58,92 110,72 134,164 0,264" fill="#0f172a" />
+      <polygon points="0,156 -60,192 0,250 60,192" fill="#1e3a8a" />
+      <polygon points="0,170 -28,196 0,232 28,196" fill="url(#gold-crest)" />
+
+      <!-- Alert Geometric Almond Eyes -->
+      <polygon points="-96,-16 -50,-28 -44,-4 -84,0" fill="#0b0f19" />
+      <polygon points="-88,-13 -54,-22 -50,-8 -80,-5" fill="url(#cyan-optic)" />
+      <polygon points="-71,-17 -65,-17 -64,-7 -70,-7" fill="#0b0f19" />
+
+      <polygon points="96,-16 50,-28 44,-4 84,0" fill="#0b0f19" />
+      <polygon points="88,-13 54,-22 50,-8 80,-5" fill="url(#cyan-optic)" />
+      <polygon points="71,-17 65,-17 64,-7 70,-7" fill="#0b0f19" />
+
+    </g>
+  </g>
+</svg>
