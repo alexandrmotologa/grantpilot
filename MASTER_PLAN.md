@@ -12,15 +12,15 @@ SMEs, startups, and advisory firms across the EU, Romania, and Moldova spend wee
 2. **Ineligible cost items and VAT traps:** Applicants mistakenly include recoverable VAT, second-hand equipment, or >15% indirect overhead inside grant budgets, breaking co-financing ratios.
 3. **NACE/CAEM sector exclusions and SME status failures:** Exceeding SME headcount/turnover caps (including linked and partner entities) or applying under an excluded NACE/CAEM activity invalidates a proposal before technical scoring begins.
 
-### 1.2 Ecosystem Audit Across `B:\workgit` (0% Overlap)
-An audit of the existing repositories in `B:\workgit` confirms zero functional overlap across commercial scoping, contract review, payroll, expenses, and governance tools:
-- `brief2scope`: Commercial agency scoping cockpit turning client briefs into role-based WBS hours, 35% gross margin guards, studio capacity checks, and SOWs.
-- `contracthub` and `redlinepilot`: Commercial contract lifecycle management and clause-level contract diffing.
-- `payrollguard`: Monthly payroll pre-close variance auditor, IBAN collision detector, and disbursement gate.
-- `expensepilot`: Employee travel, per-diem allowance, and corporate receipt compliance with multi-currency FX conversion.
-- `reconcileai`: Three-way accounts payable document matching (PO, receipt, invoice) for enterprise AP teams.
-- `offerbench`: Compensation band governance, pay compression detection, and gross-to-net salary offer simulation.
-- `auditforge`: Append-only cryptographic audit log engine (Blake3 Merkle DAG, RFC 8785, Ed25519).
+### 1.2 Ecosystem Positioning (0% Overlap)
+Clear functional boundaries across companion commercial scoping, contract, payroll, expense, and governance tools:
+- [`brief2scope`](https://github.com/alexandrmotologa/brief2scope): Commercial agency scoping cockpit turning client briefs into role-based WBS hours, 35% gross margin guards, studio capacity checks, and SOWs.
+- [`contracthub`](https://github.com/alexandrmotologa/contracthub): Commercial contract lifecycle management.
+- [`payrollguard`](https://github.com/alexandrmotologa/payrollguard): Monthly payroll pre-close variance auditor, IBAN collision detector, and disbursement gate.
+- [`expensepilot`](https://github.com/alexandrmotologa/expensepilot): Employee travel, per-diem allowance, and corporate receipt compliance with multi-currency FX conversion.
+- [`reconcileai`](https://github.com/alexandrmotologa/reconcileai): Three-way accounts payable document matching (PO, receipt, invoice) for enterprise AP teams.
+- [`offerbench`](https://github.com/alexandrmotologa/offerbench): Compensation band governance, pay compression detection, and gross-to-net salary offer simulation.
+- [`auditforge`](https://github.com/alexandrmotologa/auditforge): Append-only cryptographic audit log engine (Blake3 Merkle DAG, RFC 8785, Ed25519).
 - `grantpilot` (this project): Automates **public grant eligibility triage and compliant budget engineering**. It ingests Grant Call Guidelines (`PDF/DOCX/TXT`), extracts mandatory eligibility rules with exact verbatim clause citations, evaluates SME status under EU Recommendation 2003/361/EC + 3-year rolling `De Minimis` EUR 300,000 headroom under EU Regulation 2023/2831 + excluded NACE/CAEM codes deterministically, quarantines recoverable VAT and capped overhead/payroll lines, solves minimum private co-financing and total cash outlay, and outputs a submission-ready Compliance Dossier for Founder/CFO sign-off.
 
 ### 1.3 Portfolio and GitHub Positioning
@@ -62,8 +62,8 @@ An audit of the existing repositories in `B:\workgit` confirms zero functional o
              v                                                 v
 +-------------------------------+         +-----------------------------+
 |  Supabase Postgres + Outbox   |         |  Founder / CFO Sign-Off     |
-|  - testeazycode org (isolated |         |  - Accept Rebalanced Budget |
-|    grantpilot_* tables + RLS) |         |  - A4 Readiness Dossier     |
+|  - Isolated grantpilot_*      |         |  - Accept Rebalanced Budget |
+|    tables in Supabase + RLS   |         |  - A4 Readiness Dossier     |
 |  - Rate Limits & Audit Log    |         |  - Budget Schedule CSV      |
 +-------------------------------+         +-----------------------------+
 ```
@@ -136,13 +136,12 @@ All calculations run in integer cents to prevent floating-point rounding drift. 
 ### 5.2 Accessibility, UI Standards & Persistence
 - **Product UI:** English-only FinTech/Advisory UI (`EN`), `tabular-nums` across EUR ceilings, co-financing percentages, and headcount totals, `white-space: nowrap; flex-shrink: 0` on all buttons, tabs, pills, and eligibility badges.
 - **Responsive & WCAG 2.1 AA:** Verified across `320px`, `375px`, `768px`, `1024px`, `1440px`, and `1920px` with zero horizontal overflow; Escape/backdrop close on modals; full keyboard focus indicators (`>= 3:1` control borders, `>= 4.5:1` text contrast).
-- **Supabase Persistence:** Isolated `grantpilot_*` tables inside `testeazycode` (`testeazycode-apps` / `sudzuehzbxdtnhyhgrxn`) with RLS server-secret gate + per-session workspace scoping and `localStorage` fallback.
-- **Portfolio Integration:** Register as `In Development` in `mtlg-site` and `mtlglabs-space` at inception; media assets (logo, screenshots, demo GIF) and `LIVE` portfolio update are handled in the final media stage.
+- **Supabase Persistence:** Isolated `grantpilot_*` tables in Supabase Postgres with RLS server-secret gate + per-session workspace scoping and `localStorage` fallback.
 
 ## 6. Directory Structure
 
 ```text
-B:\workgit\grantpilot\
+grantpilot/
 ├── src/
 │   ├── app/
 │   │   ├── page.tsx                         # Grant Eligibility Command Center

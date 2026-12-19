@@ -47,17 +47,17 @@ SMEs, startups, and advisory teams across the EU, Romania, and Moldova spend wee
 
 ## Ecosystem Positioning (`0%` Overlap)
 
-Audited across `B:\workgit` to keep clear functional boundaries with existing tools:
+Clear functional boundaries with companion tools:
 
 | Project | Domain Focus | Overlap with `grantpilot` |
 |---|---|---|
-| `brief2scope` | Commercial agency brief to role WBS hours, 35% margin guard, and studio SOWs | 0% |
-| `contracthub` / `redlinepilot` | Commercial contract lifecycle and OpenXML tracked-change diffing | 0% |
-| `payrollguard` | Monthly payroll pre-close variance auditing and IBAN collision checks | 0% |
-| `expensepilot` | Employee travel, per-diem allowance, and corporate receipt reconciliation | 0% |
-| `reconcileai` | Three-way accounts payable document matching (PO, receipt, invoice) | 0% |
-| `offerbench` | Compensation band governance and gross-to-net salary offer simulation | 0% |
-| `auditforge` | Append-only cryptographic audit log engine with Blake3 Merkle DAG sealing | 0% |
+| [`brief2scope`](https://github.com/alexandrmotologa/brief2scope) | Commercial agency brief to role WBS hours, 35% margin guard, and studio SOWs | 0% |
+| [`contracthub`](https://github.com/alexandrmotologa/contracthub) | Commercial contract lifecycle management | 0% |
+| [`payrollguard`](https://github.com/alexandrmotologa/payrollguard) | Monthly payroll pre-close variance auditing and IBAN collision checks | 0% |
+| [`expensepilot`](https://github.com/alexandrmotologa/expensepilot) | Employee travel, per-diem allowance, and corporate receipt reconciliation | 0% |
+| [`reconcileai`](https://github.com/alexandrmotologa/reconcileai) | Three-way accounts payable document matching (PO, receipt, invoice) | 0% |
+| [`offerbench`](https://github.com/alexandrmotologa/offerbench) | Compensation band governance and gross-to-net salary offer simulation | 0% |
+| [`auditforge`](https://github.com/alexandrmotologa/auditforge) | Append-only cryptographic audit log engine with Blake3 Merkle DAG sealing | 0% |
 | **`grantpilot`** | **Public grant call screening, 3-year De Minimis auditing, VAT quarantine, and co-financing planning** | **Target domain** |
 
 ## Stack and Security
